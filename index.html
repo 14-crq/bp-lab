@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biomechanics Performance Lab | 生物力学与运动表现实验室</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        bpblue: '#0A2647',
+                        bptext: '#1F2937',
+                        bpgray: '#F3F4F6',
+                        bpaccent: '#3B82F6' 
+                    },
+                    fontFamily: {
+                        sans: ['Helvetica', 'Arial', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        #main-nav, #nav-text, .nav-link, #mobile-menu-btn {
+            transition: all 0.3s ease-in-out;
+        }
+        
+        /* --- 修复核心：默认让元素可见，防止空白 --- */
+        .reveal {
+            opacity: 1; /* 默认为1，确保可见 */
+            transform: translateY(0);
+            transition: all 0.8s ease-out;
+        }
+        
+        /* 只有当JS运行时，才添加这个类来进行隐藏和动画 */
+        .js-active .reveal-pending {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        
+        .reveal.active {
+            opacity: 1 !important;
+            transform: translateY(0) !important;
+        }
+        /* --------------------------------------- */
+
+        .slide {
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .slide.active {
+            opacity: 1;
+        }
+        .about-slide {
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .about-slide.active {
+            opacity: 1;
+        }
+        /* 弹窗过渡动画 */
+        .popup-content {
+            transition: all 0.2s ease-out;
+            transform-origin: bottom center;
+        }
+    </style>
+</head>
+<body class="text-bptext bg-white font-sans relative" onload="document.body.classList.add('loaded')">
+
+    <nav id="main-nav" class="fixed w-full z-50 bg-transparent py-4 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center cursor-pointer" onclick="window.scrollTo(0,0)">
+                    <img src="bplogo.jpg" alt="BP Logo" class="h-12 w-12 rounded-full border-2 border-white/20 mr-3 shadow-sm">
+                    <div id="nav-brand-text" class="text-white transition-colors duration-300">
+                        <h1 class="text-lg font-bold tracking-wider leading-none">BIOMECHANICS</h1>
+                        <p class="text-[10px] font-semibold tracking-[0.2em] opacity-90">PERFORMANCE</p>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#home" class="nav-link text-white/90 hover:text-white font-medium text-sm uppercase tracking-wide relative group">首页<span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-current transition-all duration-300 group-hover:w-full"></span></a>
+                    <a href="#about" class="nav-link text-white/90 hover:text-white font-medium text-sm uppercase tracking-wide relative group">关于我们<span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-current transition-all duration-300 group-hover:w-full"></span></a>
+                    <a href="#team" class="nav-link text-white/90 hover:text-white font-medium text-sm uppercase tracking-wide relative group">团队成员<span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-current transition-all duration-300 group-hover:w-full"></span></a>
+                    <a href="publications.html" class="nav-link text-white/90 hover:text-white font-medium text-sm uppercase tracking-wide relative group">研究方向<span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-current transition-all duration-300 group-hover:w-full"></span></a>
+                    <a href="#contact" class="px-5 py-2 rounded-full border border-white/30 text-white hover:bg-white hover:text-bpblue transition duration-300 text-sm font-bold">联系我们</a>
+                </div>
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-white hover:text-gray-300 focus:outline-none">
+                        <i class="fas fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div id="mobile-menu" class="hidden md:hidden bg-white shadow-xl absolute w-full left-0 top-full border-t border-gray-100">
+            <div class="px-4 pt-2 pb-6 space-y-1">
+                <a href="#home" class="block px-3 py-3 text-gray-800 font-bold hover:bg-blue-50 hover:text-bpblue rounded-md">首页</a>
+                <a href="#about" class="block px-3 py-3 text-gray-800 font-bold hover:bg-blue-50 hover:text-bpblue rounded-md">关于我们</a>
+                <a href="#team" class="block px-3 py-3 text-gray-800 font-bold hover:bg-blue-50 hover:text-bpblue rounded-md">团队成员</a>
+                <a href="publications.html" class="block px-3 py-3 text-gray-800 font-bold hover:bg-blue-50 hover:text-bpblue rounded-md">研究方向</a>
+                <a href="#contact" class="block px-3 py-3 text-gray-800 font-bold hover:bg-blue-50 hover:text-bpblue rounded-md">联系方式</a>
+            </div>
+        </div>
+    </nav>
+
+    <header id="home" class="flex items-center justify-center relative overflow-hidden" style="height: 100vh; min-height: 600px; background-color: #0A2647;">
+        <div class="absolute inset-0 z-0 bg-bpblue">
+            <img src="f1.png" class="slide active" alt="Background 1">
+            <img src="f2.png" class="slide" alt="Background 2">
+            <div class="absolute inset-0 bg-bpblue/70 mix-blend-multiply"></div>
+            <div class="absolute inset-0 bg-black/30"></div>
+        </div>
+        <div class="relative z-10 text-center px-4 max-w-4xl mx-auto">
+            <div class="mb-6 animate-[bounce_2s_infinite] inline-block">
+                <i class="fas fa-running text-4xl md:text-6xl opacity-80 text-white"></i>
+            </div>
+            <h1 class="text-5xl md:text-7xl font-bold mb-6 tracking-tight drop-shadow-lg text-white">
+                探索运动极限<br><span class="text-blue-400">解析人体奥秘</span>
+            </h1>
+            <p class="text-lg md:text-2xl mb-10 font-light text-gray-200 tracking-wide max-w-2xl mx-auto">
+                Biomechanics Performance Lab 致力于通过前沿科技与数据分析，重新定义人类运动表现。
+            </p>
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <a href="#team" class="bg-white text-bpblue px-8 py-3 rounded-full font-bold hover:bg-gray-100 hover:scale-105 transform transition duration-300 shadow-lg">认识团队</a>
+                <a href="publications.html" class="bg-transparent border-2 border-white text-white px-8 py-3 rounded-full font-bold hover:bg-white/10 hover:scale-105 transform transition duration-300">研究成果</a>
+            </div>
+        </div>
+        <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 animate-pulse z-10">
+            <a href="#about" class="text-white/50 hover:text-white transition"><i class="fas fa-chevron-down text-3xl"></i></a>
+        </div>
+    </header>
+
+    <section id="about" class="py-24 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-16 items-center reveal">
+                <div>
+                    <h2 class="text-sm font-bold text-bpblue uppercase tracking-widest mb-2">About Us</h2>
+                    <h3 class="text-4xl font-bold text-gray-900 mb-6">科学训练与损伤预防的前沿阵地</h3>
+                    <p class="text-gray-600 text-lg leading-relaxed mb-6">
+                        我们团队专注于人体运动生物力学的基础与应用研究。通过高速摄像、肌电监测、测力台及计算机建模等先进手段，我们深入剖析竞技体育中的力学机制。
+                    </p>
+                    <ul class="space-y-4">
+                        <li class="flex items-center text-gray-700"><i class="fas fa-check-circle text-green-500 mr-3"></i> 精准化运动负荷监控 (VBT)</li>
+                        <li class="flex items-center text-gray-700"><i class="fas fa-check-circle text-green-500 mr-3"></i> 神经肌肉表现多模态评估</li>
+                        <li class="flex items-center text-gray-700"><i class="fas fa-check-circle text-green-500 mr-3"></i> 循证科学训练体系构建</li>
+                    </ul>
+                </div>
+                <div class="relative h-96 bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-200">
+                    <img src="f2.png" class="about-slide active" alt="Project 1">
+                    <img src="f1.png" class="about-slide" alt="Project 2">
+                    <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-6 text-white">
+                        <p class="font-bold text-lg">年度科研项目展示</p>
+                        <p class="text-sm opacity-80">Annual Research Projects Highlight</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="team" class="py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-20 reveal">
+                <h2 class="text-4xl font-bold text-bpblue mb-4">核心团队</h2>
+                <div class="w-20 h-1.5 bg-bpblue mx-auto rounded-full"></div>
+                <p class="mt-4 text-gray-500">导师引领 · 博士攻坚 · 硕士协作</p>
+            </div>
+
+            <a href="zhang_qingshan.html" class="block bg-white rounded-2xl shadow-[0_10px_40px_-15px_rgba(0,0,0,0.1)] border border-gray-100 overflow-hidden mb-16 flex flex-col md:flex-row transform hover:-translate-y-2 transition duration-300 group reveal">
+                <div class="md:w-1/3 min-h-[320px] bg-gray-100 relative overflow-hidden">
+                    <img src="f1.png" class="absolute inset-0 w-full h-full object-cover transition duration-700 group-hover:scale-105" alt="张青山">
+                    <div class="absolute top-4 left-4 bg-bpblue text-white px-4 py-1 rounded-full text-xs font-bold shadow-lg z-10">PI / 负责人</div>
+                </div>
+                <div class="p-10 md:p-14 md:w-2/3 flex flex-col justify-center relative">
+                    <i class="fas fa-quote-right absolute top-10 right-10 text-6xl text-gray-100 -z-10"></i>
+                    <h3 class="text-3xl font-bold text-gray-900 group-hover:text-bpblue transition">张青山 <span class="block text-lg font-normal text-gray-500 mt-1">Qingshan Zhang</span></h3>
+                    <p class="text-bpblue font-medium mt-2 mb-6">博士/教授 (Professor/PhD)</p>
+                    <p class="text-gray-600 leading-relaxed text-lg">"科研的价值在于应用。我们致力于将复杂的生物力学数据转化为教练员和运动员看得懂、用得上的训练工具。"</p>
+                </div>
+            </a>
+
+            <div class="mb-20 reveal">
+                <h3 class="text-2xl font-bold text-gray-900 mb-8 pl-4 border-l-4 border-bpblue">博士研究生</h3>
+                <a href="wang_fahui.html" class="flex flex-col md:flex-row bg-white border border-gray-100 rounded-xl p-6 hover:shadow-lg hover:border-bpblue/30 transition duration-300 group items-center">
+                    <div class="h-24 w-24 rounded-full bg-gray-200 overflow-hidden shadow-lg shrink-0 mb-4 md:mb-0 md:mr-8 group-hover:scale-110 transition">
+                         <img src="f1.png" class="w-full h-full object-cover" alt="王发辉">
+                    </div>
+                    <div class="text-center md:text-left flex-grow">
+                        <h4 class="text-2xl font-bold text-gray-900 group-hover:text-bpblue transition">王发辉 <span class="block text-base font-normal text-gray-500 mt-1">Fahui Wang</span></h4>
+                        <p class="text-gray-500 mt-2">研究方向：运动数据建模与算法分析</p>
+                    </div>
+                    <div class="mt-4 md:mt-0 bg-gray-50 px-6 py-2 rounded-full text-sm text-gray-500 group-hover:bg-bpblue group-hover:text-white transition">View Profile</div>
+                </a>
+            </div>
+
+            <div class="reveal">
+                <h3 class="text-2xl font-bold text-gray-900 mb-8 pl-4 border-l-4 border-bpblue">硕士研究生</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <a href="cheng_ruiqi.html" class="group bg-gray-50 hover:bg-white border border-transparent hover:border-gray-200 rounded-xl p-6 text-center hover:shadow-xl hover:-translate-y-1 transition duration-300">
+                        <div class="h-20 w-20 mx-auto bg-white rounded-full overflow-hidden mb-4 shadow-sm group-hover:ring-2 ring-bpblue transition">
+                            <img src="f1.png" class="w-full h-full object-cover" alt="程瑞琪">
+                        </div>
+                        <h4 class="text-lg font-bold text-gray-800">程瑞琪 <span class="block text-sm font-normal text-gray-500 mt-1">Ruiqi Cheng</span></h4>
+                        <p class="text-xs text-gray-400 mt-3 group-hover:text-bpblue">查看档案</p>
+                    </a>
+
+                    <a href="li_ying.html" class="group bg-gray-50 hover:bg-white border border-transparent hover:border-gray-200 rounded-xl p-6 text-center hover:shadow-xl hover:-translate-y-1 transition duration-300">
+                        <div class="h-20 w-20 mx-auto bg-white rounded-full overflow-hidden mb-4 shadow-sm group-hover:ring-2 ring-bpblue transition">
+                            <img src="f1.png" class="w-full h-full object-cover" alt="李颖">
+                        </div>
+                        <h4 class="text-lg font-bold text-gray-800">李颖 <span class="block text-sm font-normal text-gray-500 mt-1">Ying Li</span></h4>
+                        <p class="text-xs text-gray-400 mt-3 group-hover:text-bpblue">查看档案</p>
+                    </a>
+
+                    <a href="song_lin.html" class="group bg-gray-50 hover:bg-white border border-transparent hover:border-gray-200 rounded-xl p-6 text-center hover:shadow-xl hover:-translate-y-1 transition duration-300">
+                        <div class="h-20 w-20 mx-auto bg-white rounded-full overflow-hidden mb-4 shadow-sm group-hover:ring-2 ring-bpblue transition">
+                            <img src="f1.png" class="w-full h-full object-cover" alt="宋琳">
+                        </div>
+                        <h4 class="text-lg font-bold text-gray-800">宋琳 <span class="block text-sm font-normal text-gray-500 mt-1">Lin Song</span></h4>
+                        <p class="text-xs text-gray-400 mt-3 group-hover:text-bpblue">查看档案</p>
+                    </a>
+
+                    <a href="xu_weiyi.html" class="group bg-gray-50 hover:bg-white border border-transparent hover:border-gray-200 rounded-xl p-6 text-center hover:shadow-xl hover:-translate-y-1 transition duration-300">
+                        <div class="h-20 w-20 mx-auto bg-white rounded-full overflow-hidden mb-4 shadow-sm group-hover:ring-2 ring-bpblue transition">
+                            <img src="f1.png" class="w-full h-full object-cover" alt="徐唯益">
+                        </div>
+                        <h4 class="text-lg font-bold text-gray-800">徐唯益 <span class="block text-sm font-normal text-gray-500 mt-1">Weiyi Xu</span></h4>
+                        <p class="text-xs text-gray-400 mt-3 group-hover:text-bpblue">查看档案</p>
+                    </a>
+
+                    <a href="zhou_yong.html" class="group bg-gray-50 hover:bg-white border border-transparent hover:border-gray-200 rounded-xl p-6 text-center hover:shadow-xl hover:-translate-y-1 transition duration-300">
+                        <div class="h-20 w-20 mx-auto bg-white rounded-full overflow-hidden mb-4 shadow-sm group-hover:ring-2 ring-bpblue transition">
+                            <img src="f1.png" class="w-full h-full object-cover" alt="周永">
+                        </div>
+                        <h4 class="text-lg font-bold text-gray-800">周永 <span class="block text-sm font-normal text-gray-500 mt-1">Yong Zhou</span></h4>
+                        <p class="text-xs text-gray-400 mt-3 group-hover:text-bpblue">查看档案</p>
+                    </a>
+
+                    <a href="jiang_zihan.html" class="group bg-gray-50 hover:bg-white border border-transparent hover:border-gray-200 rounded-xl p-6 text-center hover:shadow-xl hover:-translate-y-1 transition duration-300">
+                        <div class="h-20 w-20 mx-auto bg-white rounded-full overflow-hidden mb-4 shadow-sm group-hover:ring-2 ring-bpblue transition">
+                            <img src="f1.png" class="w-full h-full object-cover" alt="蒋子涵">
+                        </div>
+                        <h4 class="text-lg font-bold text-gray-800">蒋子涵 <span class="block text-sm font-normal text-gray-500 mt-1">Zihan Jiang</span></h4>
+                        <p class="text-xs text-gray-400 mt-3 group-hover:text-bpblue">查看档案</p>
+                    </a>
+                    
+                    <a href="xu_jinze.html" class="group bg-gray-50 hover:bg-white border border-transparent hover:border-gray-200 rounded-xl p-6 text-center hover:shadow-xl hover:-translate-y-1 transition duration-300">
+                        <div class="h-20 w-20 mx-auto bg-white rounded-full overflow-hidden mb-4 shadow-sm group-hover:ring-2 ring-bpblue transition">
+                            <img src="f1.png" class="w-full h-full object-cover" alt="徐金泽">
+                        </div>
+                        <h4 class="text-lg font-bold text-gray-800">徐金泽 <span class="block text-sm font-normal text-gray-500 mt-1">Jinze Xu</span></h4>
+                        <p class="text-xs text-gray-400 mt-3 group-hover:text-bpblue">查看档案</p>
+                    </a>
+                    
+                    <a href="xiao_jianguang.html" class="group bg-gray-50 hover:bg-white border border-transparent hover:border-gray-200 rounded-xl p-6 text-center hover:shadow-xl hover:-translate-y-1 transition duration-300">
+                        <div class="h-20 w-20 mx-auto bg-white rounded-full overflow-hidden mb-4 shadow-sm group-hover:ring-2 ring-bpblue transition">
+                            <img src="f1.png" class="w-full h-full object-cover" alt="肖建广">
+                        </div>
+                        <h4 class="text-lg font-bold text-gray-800">肖建广 <span class="block text-sm font-normal text-gray-500 mt-1">Jianguang Xiao</span></h4>
+                        <p class="text-xs text-gray-400 mt-3 group-hover:text-bpblue">查看档案</p>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="research" class="py-24 bg-gray-900 text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-16 reveal">
+                <div>
+                    <h2 class="text-3xl font-bold mb-2">核心研究方向</h2>
+                    <p class="text-gray-400">Core Research Areas</p>
+                </div>
+                <a href="publications.html" class="text-blue-400 hover:text-white mt-4 md:mt-0 transition font-bold flex items-center">View All Publications <i class="fas fa-arrow-right ml-2"></i></a>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 reveal">
+                <div onclick="window.location.href='publications.html#area1'" class="bg-gray-800 p-8 rounded-xl hover:bg-gray-700 transition duration-300 group cursor-pointer border border-transparent hover:border-blue-500/30">
+                    <div class="h-12 w-12 bg-blue-500/20 rounded-lg flex items-center justify-center text-blue-400 mb-6 group-hover:bg-blue-500 group-hover:text-white transition"><i class="fas fa-dumbbell text-2xl"></i></div>
+                    <h3 class="text-xl font-bold mb-3">力量与体能监控</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed group-hover:text-gray-300">基于速度的力量训练 (VBT) 研究，优化负荷处方，最大化神经肌肉适应。</p>
+                </div>
+                <div onclick="window.location.href='publications.html#area2'" class="bg-gray-800 p-8 rounded-xl hover:bg-gray-700 transition duration-300 group cursor-pointer border border-transparent hover:border-red-500/30">
+                    <div class="h-12 w-12 bg-red-500/20 rounded-lg flex items-center justify-center text-red-400 mb-6 group-hover:bg-red-500 group-hover:text-white transition"><i class="fas fa-heartbeat text-2xl"></i></div>
+                    <h3 class="text-xl font-bold mb-3">损伤风险筛查</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed group-hover:text-gray-300">利用落地生物力学机制（如 CMJ）评估下肢损伤风险，制定干预策略。</p>
+                </div>
+                <div onclick="window.location.href='publications.html#area3'" class="bg-gray-800 p-8 rounded-xl hover:bg-gray-700 transition duration-300 group cursor-pointer border border-transparent hover:border-purple-500/30">
+                    <div class="h-12 w-12 bg-purple-500/20 rounded-lg flex items-center justify-center text-purple-400 mb-6 group-hover:bg-purple-500 group-hover:text-white transition"><i class="fas fa-laptop-code text-2xl"></i></div>
+                    <h3 class="text-xl font-bold mb-3">运动表现建模</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed group-hover:text-gray-300">利用 MATLAB 与 Python 进行复杂数据处理，构建运动表现预测模型。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer id="contact" class="bg-bpblue text-white py-16 border-t border-white/10 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12">
+                <div class="col-span-1 md:col-span-2">
+                    <h5 class="font-bold text-2xl tracking-wider mb-6">BIOMECHANICS<br>PERFORMANCE</h5>
+                    <p class="text-gray-400 max-w-xs mb-6">致力于将科学研究转化为竞技场上的决胜毫厘。</p>
+                    
+                    <div class="flex space-x-8">
+                        
+                        <div class="relative inline-block">
+                            <button onclick="togglePopup(event, 'weixin-popup')" class="text-gray-400 hover:text-[#07C160] transition text-2xl focus:outline-none">
+                                <i class="fab fa-weixin"></i>
+                            </button>
+                            <div id="weixin-popup" class="popup-content hidden absolute bottom-full mb-3 left-1/2 transform -translate-x-1/2 w-48 bg-white text-gray-800 text-sm rounded-lg shadow-xl z-50 p-4 text-center border border-gray-100">
+                                <div class="absolute -bottom-2 left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-8 border-r-8 border-t-8 border-l-transparent border-r-transparent border-t-white"></div>
+                                <p class="font-bold text-bpblue mb-1"><i class="fab fa-weixin mr-1"></i> 微信公众号</p>
+                                <p class="text-gray-600 select-all font-medium">CJ Performance</p>
+                            </div>
+                        </div>
+
+                        <div class="relative inline-block">
+                            <button onclick="togglePopup(event, 'douyin-popup')" class="text-gray-400 hover:text-white transition text-2xl focus:outline-none">
+                                <i class="fab fa-tiktok"></i>
+                            </button>
+                            <div id="douyin-popup" class="popup-content hidden absolute bottom-full mb-3 left-1/2 transform -translate-x-1/2 w-48 bg-white text-gray-800 text-sm rounded-lg shadow-xl z-50 p-4 text-center border border-gray-100">
+                                <div class="absolute -bottom-2 left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-8 border-r-8 border-t-8 border-l-transparent border-r-transparent border-t-white"></div>
+                                <p class="font-bold text-gray-900 mb-1"><i class="fab fa-tiktok mr-1"></i> 抖音号</p>
+                                <p class="text-gray-600 select-all font-medium">CJ Performance</p>
+                            </div>
+                        </div>
+
+                        <div class="relative inline-block">
+                            <button onclick="togglePopup(event, 'xhs-popup')" class="text-gray-400 hover:text-[#FF2442] transition text-2xl focus:outline-none">
+                                <i class="fas fa-book"></i>
+                            </button>
+                            <div id="xhs-popup" class="popup-content hidden absolute bottom-full mb-3 left-1/2 transform -translate-x-1/2 w-48 bg-white text-gray-800 text-sm rounded-lg shadow-xl z-50 p-4 text-center border border-gray-100">
+                                <div class="absolute -bottom-2 left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-8 border-r-8 border-t-8 border-l-transparent border-r-transparent border-t-white"></div>
+                                <p class="font-bold text-[#FF2442] mb-1">小红书号</p>
+                                <p class="text-gray-600 select-all font-medium">CJ Performance</p>
+                            </div>
+                        </div>
+
+                        <a href="mailto:contact@bp-lab.cn" class="text-gray-400 hover:text-blue-400 transition text-2xl" title="发送邮件">
+                            <i class="fas fa-envelope"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h6 class="font-bold text-lg mb-4">快速链接</h6>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#home" class="hover:text-white transition">首页</a></li>
+                        <li><a href="#team" class="hover:text-white transition">团队成员</a></li>
+                        <li><a href="publications.html" class="hover:text-white transition">发表论文</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h6 class="font-bold text-lg mb-4">联系地址</h6>
+                    <ul class="space-y-2 text-gray-400 text-sm">
+                        <li><i class="fas fa-map-marker-alt mr-2"></i> 中国，某省，某大学</li>
+                        <li><i class="fas fa-building mr-2"></i> 体育学院 / 运动科学实验室</li>
+                        <li><i class="fas fa-envelope mr-2"></i> contact@bp-lab.cn</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="mt-12 pt-8 border-t border-white/10 text-center text-gray-500 text-sm">
+                © 2025 Biomechanics Performance Lab. All Rights Reserved.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // --- 1. 显现动画核心逻辑 (Fix) ---
+        // 默认让元素可见，JS加载后添加 .reveal-pending 实现动画，防止JS加载失败导致空白
+        document.addEventListener("DOMContentLoaded", function() {
+            document.body.classList.add('js-active'); 
+            
+            const reveals = document.querySelectorAll('.reveal');
+            
+            // 初始化：给所有reveal元素加上 pending 状态 (opacity 0)
+            reveals.forEach(el => el.classList.add('reveal-pending'));
+
+            function revealOnScroll() {
+                const windowHeight = window.innerHeight;
+                const elementVisible = 50; // 降低触发门槛，更容易显示
+                
+                reveals.forEach((reveal) => {
+                    const elementTop = reveal.getBoundingClientRect().top;
+                    if (elementTop < windowHeight - elementVisible) {
+                        reveal.classList.add('active');
+                        reveal.classList.remove('reveal-pending');
+                    }
+                });
+            }
+            
+            window.addEventListener('scroll', revealOnScroll);
+            // 立即触发一次
+            revealOnScroll();
+            // 延迟触发一次，确保图片加载导致的高度变化不影响检测
+            setTimeout(revealOnScroll, 500);
+        });
+
+        // --- 2. 社交图标弹窗逻辑 ---
+        function togglePopup(event, popupId) {
+            event.stopPropagation();
+            const popup = document.getElementById(popupId);
+            const isHidden = popup.classList.contains('hidden');
+
+            // 关闭所有其他弹窗
+            document.querySelectorAll('.popup-content').forEach(el => {
+                el.classList.add('hidden');
+            });
+
+            // 切换当前弹窗
+            if (isHidden) {
+                popup.classList.remove('hidden');
+            }
+        }
+
+        // 点击页面空白处关闭弹窗
+        document.addEventListener('click', function(e) {
+            document.querySelectorAll('.popup-content').forEach(popup => {
+                if (!popup.classList.contains('hidden')) {
+                    popup.classList.add('hidden');
+                }
+            });
+        });
+
+        // 防止点击弹窗内部时关闭
+        document.querySelectorAll('.popup-content').forEach(popup => {
+            popup.addEventListener('click', function(e) {
+                e.stopPropagation();
+            });
+        });
+
+        // --- 3. 轮播逻辑 ---
+        function initCarousel(selector, intervalTime) {
+            const slides = document.querySelectorAll(selector);
+            if (slides.length === 0) return;
+            let currentSlide = 0;
+            setInterval(() => {
+                slides[currentSlide].classList.remove('active');
+                currentSlide = (currentSlide + 1) % slides.length;
+                slides[currentSlide].classList.add('active');
+            }, intervalTime);
+        }
+        initCarousel('.slide', 4000);
+        initCarousel('.about-slide', 3000);
+
+        // --- 4. 导航逻辑 ---
+        const nav = document.getElementById('main-nav');
+        const navBrandText = document.getElementById('nav-brand-text');
+        const navLinks = document.querySelectorAll('.nav-link');
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const logoImg = document.querySelector('nav img');
+        const mobileMenu = document.getElementById('mobile-menu');
+
+        function updateNavStyle() {
+            if (!mobileMenu.classList.contains('hidden')) {
+                nav.classList.remove('bg-transparent', 'py-4');
+                nav.classList.add('bg-white', 'shadow-md', 'py-2');
+                navBrandText.classList.remove('text-white');
+                navBrandText.classList.add('text-bpblue');
+                logoImg.classList.remove('border-white/20');
+                logoImg.classList.add('border-transparent');
+                mobileBtn.classList.remove('text-white');
+                mobileBtn.classList.add('text-bptext');
+                return;
+            }
+
+            if (window.scrollY > 50) {
+                nav.classList.remove('bg-transparent', 'py-4');
+                nav.classList.add('bg-white', 'shadow-md', 'py-2');
+                navBrandText.classList.remove('text-white');
+                navBrandText.classList.add('text-bpblue');
+                logoImg.classList.remove('border-white/20');
+                logoImg.classList.add('border-transparent');
+                mobileBtn.classList.remove('text-white');
+                mobileBtn.classList.add('text-bptext');
+                navLinks.forEach(link => {
+                    link.classList.remove('text-white/90', 'hover:text-white');
+                    link.classList.add('text-gray-600', 'hover:text-bpblue');
+                });
+            } else {
+                nav.classList.add('bg-transparent', 'py-4');
+                nav.classList.remove('bg-white', 'shadow-md', 'py-2');
+                navBrandText.classList.add('text-white');
+                navBrandText.classList.remove('text-bpblue');
+                logoImg.classList.add('border-white/20');
+                logoImg.classList.remove('border-transparent');
+                mobileBtn.classList.add('text-white');
+                mobileBtn.classList.remove('text-bptext');
+                navLinks.forEach(link => {
+                    link.classList.add('text-white/90', 'hover:text-white');
+                    link.classList.remove('text-gray-600', 'hover:text-bpblue');
+                });
+            }
+        }
+
+        window.addEventListener('scroll', updateNavStyle);
+
+        menuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+            const icon = menuBtn.querySelector('i');
+            if(mobileMenu.classList.contains('hidden')){
+                icon.classList.remove('fa-times');
+                icon.classList.add('fa-bars');
+            } else {
+                icon.classList.remove('fa-bars');
+                icon.classList.add('fa-times');
+            }
+            updateNavStyle();
+        });
+    </script>
+</body>
+</html>
